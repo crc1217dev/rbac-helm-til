@@ -553,3 +553,80 @@ footer a:last-child {
     transition: none !important;
   }
 }
+.jump {
+  display: flex;
+  gap: 18px;
+  flex-wrap: wrap;
+  margin-top: 16px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.jump button:first-child,
+.lab summary::marker {
+  color: var(--accent);
+}
+.jump svg {
+  width: 15px;
+  transform: rotate(90deg);
+}
+.lab {
+  margin-top: 36px;
+  border-top: 1px solid var(--line);
+  padding-top: 28px;
+  overflow-wrap: anywhere;
+}
+.lab strong + h3 {
+  margin-top: 10px;
+  font-size: 23px;
+}
+.lab .hint {
+  font-size: 13px;
+  margin-top: 14px;
+  padding: 12px 16px;
+  background: var(--inset);
+  border-radius: 8px;
+}
+.task h4 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 17px;
+  margin: 30px 0 10px;
+}
+.task h4 span {
+  color: var(--accent);
+  background: var(--wash);
+  font: 600 14px monospace;
+  border-radius: 8px;
+  padding: 7px;
+}
+.lab .code {
+  margin-top: 14px;
+}
+.result {
+  border-left: 3px solid var(--accent);
+  padding: 0 15px;
+  margin: 18px 0 32px;
+}
+.result b {
+  font-size: 13px;
+  color: var(--accent);
+}
+.result pre {
+  white-space: pre-wrap;
+  margin-top: 4px;
+}
+.lab details {
+  padding: 14px 0;
+  border-bottom: 1px solid var(--line);
+}
+.lab summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.lab details p {
+  margin-top: 10px;
+}
+.quiz {
+  scroll-margin-top: 20px;
+}

@@ -1,4 +1,5 @@
 import { render, Dynamic } from "solid-js/web";
+import { labs } from "./labs";
 import { createSignal, For, Show, onCleanup } from "solid-js";
 import Layers from "lucide-solid/icons/layers";
 import ShieldCheck from "lucide-solid/icons/shield-check";
@@ -71,7 +72,8 @@ function App() {
     const current = document.querySelector("aside [aria-current]");
     if (!current) return;
     const menu = current.parentElement;
-    menu.scrollLeft += current.getBoundingClientRect().left - menu.getBoundingClientRect().left;
+    menu.scrollLeft +=
+      current.getBoundingClientRect().left - menu.getBoundingClientRect().left;
   }
   requestAnimationFrame(revealLesson);
   function navigate() {
@@ -188,15 +190,13 @@ function App() {
     </div>
   );
 }
-function Lesson({ l, idx, complete }) {
-  const [step, setStep] = createSignal(0),
-    [answer, setAnswer] = createSignal(),
-    [copy, setCopy] = createSignal("복사");
+function Code({ value }) {
+  const [copy, setCopy] = createSignal("복사");
   let timer;
   onCleanup(() => clearTimeout(timer));
   async function copyCode() {
     try {
-      await navigator.clipboard.writeText(l.code);
+      await navigator.clipboard.writeText(value);
       setCopy("복사 완료");
     } catch {
       setCopy("직접 선택해 주세요");
@@ -204,6 +204,70 @@ function Lesson({ l, idx, complete }) {
     clearTimeout(timer);
     timer = setTimeout(() => setCopy("복사"), 1800);
   }
+  return (
+    <div class="code">
+      <button onClick={copyCode} aria-live="polite">
+        <Copy />
+        {copy()}
+      </button>
+      <pre>
+        <code>{value}</code>
+      </pre>
+    </div>
+  );
+}
+function Lab({ lab }) {
+  return (
+    <section class="lab">
+      <strong>HANDS-ON LAB</strong>
+      <h3>{lab.title}</h3>
+      <p>{lab.prep}</p>
+      <p class="hint">
+        터미널 명령은 Bash 기준입니다. Windows에서는 WSL을 사용하세요. 명령은
+        단계별로 확인하고, &lt;&lt;로 시작하는 입력 블록은 종료 표시까지 함께
+        실행하세요. 예상 출력은 환경에 따라 달라집니다.
+      </p>
+      <For each={lab.steps}>
+        {(s, i) => (
+          <section class="task">
+            <h4>
+              <span>{num(i())}</span>
+              {s.label}
+            </h4>
+            <p>{s.description}</p>
+            <Code value={s.snippet} />
+            <div class="result">
+              <b>예상 실행 결과</b>
+              <pre>{s.result}</pre>
+            </div>
+          </section>
+        )}
+      </For>
+      <h3>자주 발생하는 오류와 해결 방법</h3>
+      <For each={lab.errors}>
+        {([symptom, fix]) => (
+          <details>
+            <summary>{symptom}</summary>
+            <p class="enter">{fix}</p>
+          </details>
+        )}
+      </For>
+      <h3>실습 정리</h3>
+      <p>{lab.cleanup}</p>
+      <Code value={lab.command} />
+    </section>
+  );
+}
+function Lesson({ l, idx, complete }) {
+  const [step, setStep] = createSignal(0),
+    [answer, setAnswer] = createSignal();
+  let labStart, quiz;
+  const jump = (target) =>
+    target.scrollIntoView({
+      behavior: matchMedia("(prefers-reduced-motion: reduce)").matches
+        ? "instant"
+        : "smooth",
+    });
   return (
     <div class="enter">
       <div class="meta">
@@ -216,6 +280,12 @@ function Lesson({ l, idx, complete }) {
       </div>
       <h2>{l.title}</h2>
       <p>{l.intro}</p>
+      <div class="jump">
+        <button onClick={() => jump(labStart)}>
+          실습 따라하기 · {labs[l.id].steps.length}단계 <ChevronRight />
+        </button>
+        <button onClick={() => jump(quiz)}>퀴즈로 이동</button>
+      </div>
       <section class="diagram">
         <div class="flow">
           <For each={l.steps}>
@@ -246,16 +316,11 @@ function Lesson({ l, idx, complete }) {
       </section>
       <h3>{l.heading}</h3>
       <p>{l.body}</p>
-      <div class="code">
-        <button onClick={copyCode}>
-          <Copy />
-          {copy()}
-        </button>
-        <pre>
-          <code>{l.code}</code>
-        </pre>
+      <Code value={l.code} />
+      <div ref={labStart}>
+        <Lab lab={labs[l.id]} />
       </div>
-      <section class="quiz">
+      <section ref={quiz} class="quiz">
         <strong>QUICK QUIZ</strong>
         <h3>{l.question}</h3>
         <For each={l.options}>
